@@ -29,3 +29,17 @@
 !/experiments/external.py
 !/experiments/profile_local.py
 !/experiments/demo_phase2.py
+
+# Public submission documentation only; local data and deliverables stay ignored.
+!/data/
+/data/*
+!/data/README.md
+!/results/
+/results/*
+!/results/README.md
+!/demo/
+/demo/*
+!/demo/README.md
+!/presentation/
+/presentation/*
+!/presentation/README.md

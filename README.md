@@ -1,10 +1,53 @@
 # CogniBudget AI
 
-Conseiller de migration pour l’ingénieur qui exploite une application LLM. Choisissez une configuration et les capacités indispensables à votre service. CogniBudget compare les candidates à date et longueur de sortie identiques et calcule les variations d’énergie, de carbone et d’eau pour votre volume de requêtes. Le moteur tourne localement, sans clé API.
+**Preserve what matters. Reduce what costs.**
 
-## Essayer en deux minutes
+CogniBudget AI is an application-aware migration advisor for teams operating
+large language model (LLM) applications. It helps an AI Engineer or LLMOps
+Engineer compare candidate model configurations against a workload's required
+capabilities before considering a migration.
 
-Prérequis : Python 3.12 et Git. Les commandes suivantes s’exécutent depuis le répertoire du projet.
+> **Submission status:** the application code and reproduction instructions are
+> public. The official dataset, derived scientific outputs, application
+> screenshots, and final demo videos are not included while redistribution
+> permission remains unverified. See [data and publication status](data/README.md).
+
+## The problem
+
+The lowest-energy configuration is not necessarily suitable for a workload.
+A model or hosting change can reduce estimated energy while weakening a
+capability the application depends on. Conversely, an incomplete benchmark
+record does not prove that a candidate is safe.
+
+CogniBudget treats migration as a constrained, evidence-based decision. It is
+a local advisor, not a production router or a guarantee of application quality.
+
+## Who it is for
+
+- AI and LLMOps engineers maintaining LLM-backed applications.
+- Teams evaluating model, API, hosting, or inference-mode changes.
+- Technical reviewers who need to inspect capability trade-offs and evidence.
+
+## What it does
+
+- Starts from a selected configuration and an editable workload profile.
+- Separates mandatory capabilities from optional criteria and operational
+  constraints.
+- Compares candidates at a consistent snapshot and output-token length.
+- Distinguishes **REJECT**, **EVALUATE**, **RECOMMEND**, and **KEEP** decisions.
+- Shows estimated energy, carbon, water, and latency separately.
+- Separates a candidate's potential savings from savings available under the
+  decision; an unverified or rejected migration does not count as an
+  accessible saving.
+- Runs locally without requiring an LLM API key.
+
+Recommendations are conditional on the measurements in the selected catalog.
+Validate any proposed migration on representative application tasks before
+deployment.
+
+## Try it locally
+
+Requirements: Python 3.12 and Git.
 
 ```powershell
 git clone https://github.com/aminajarraya284/CogniBudget-AI.git
@@ -15,57 +58,119 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py --server.address 127.0.0.1 --browser.gatherUsageStats false
 ```
 
-Sous Linux ou macOS, activez l’environnement avec `source .venv/bin/activate`. Ouvrez l’adresse locale affichée. En l’absence de CSV officiel, une bannière signale un **exemple entièrement fictif**. Sélectionnez la référence Atelier A et le profil Programmation. Atelier C illustre un refus, Atelier B une recommandation et Atelier D une mesure manquante. Examinez les variations par requête, changez le volume puis exportez la comparaison. Ces exemples servent à essayer le logiciel.
+On Linux or macOS, activate the environment with
+`source .venv/bin/activate`. Open the local address printed by Streamlit. Without
+the official CSV, the app uses a clearly labelled fictional example catalog.
+The fictional scenarios demonstrate rejection, recommendation, and a request
+for more evidence; they are not scientific results.
 
-## Utiliser le catalogue officiel
+To use an authorized local copy of the official dataset, place it at
+`data/raw/master_environmental_dataset.csv` and reload the app. The original
+CSV is read-only. See [data documentation](data/README.md) before obtaining or
+sharing any dataset copy.
 
-Placez votre copie autorisée du fichier original à `data/raw/master_environmental_dataset.csv`, puis rechargez la page. L’application sélectionne automatiquement ce catalogue. Le CSV reste en lecture seule. Les scores manquants restent inconnus. La clé de comparaison inclut la date, la longueur générée, le modèle, l’identifiant API, l’hébergeur et le matériel. [Dossier des organisateurs MindShift](https://drive.google.com/drive/folders/1yGnxNMN06pxZGgIQu22h3X6-oS3PShjI)
+## Decision flow
 
-1. Choisissez votre référence, le profil et ses capacités obligatoires. Ajustez les seuils, la tolérance, le contexte et les contraintes opérationnelles.
-2. Examinez le verdict global puis celui d’une candidate. **REJECT** indique une violation connue. **EVALUATE** indique qu’il manque une mesure obligatoire. **RECOMMEND** exige une énergie plus faible et le respect de chaque critère demandé. **KEEP** conserve la référence en l’absence d’alternative démontrée.
-3. Comparez les trois impacts estimés et le temps de réponse. Le gain potentiel suppose la migration. Le gain accessible compte zéro si le verdict conserve la référence. Une hausse d’impact apparaît comme un gain négatif. Les profils sont éditables et toute migration réelle demande un essai sur les tâches du client.
+1. Select the exact reference configuration, snapshot, and output length.
+2. Choose or edit a workload profile and mandatory capabilities.
+3. Set applicable context-window, latency, and other constraints.
+4. Inspect candidate verdicts, measured capability differences, and resource
+   estimates.
+5. Keep the current configuration when the evidence does not justify a change.
+6. Validate any recommended candidate against the application's own tasks.
 
-La référence et la candidate conservent leur identité exacte lorsque vous modifiez le profil ou les contraintes. Le verdict et le classement sont recalculés. Si une configuration disparaît de la comparaison, un avertissement la nomme et vous demande une nouvelle sélection.
+## Architecture
 
-## Tests et reproduction
+```mermaid
+flowchart LR
+    UI[Streamlit interface] --> ENGINE[Deterministic decision engine]
+    UI --> CATALOG[Local official CSV or fictional example]
+    CATALOG --> AUDIT[Data cleaning and scientific audit]
+    AUDIT --> ENGINE
+    ENGINE --> RESULTS[Verdicts, trade-offs, and workload projections]
+```
+
+The decision engine is deterministic and does not call an external LLM. The
+application, scientific logic, and experiments are kept in separate modules:
+
+- `app.py` — Streamlit user interface.
+- `cognibudget/engine.py` — constrained candidate evaluation.
+- `cognibudget/audit.py` — cleaning, comparison, and audit functions.
+- `experiments/` — reproducible audit and bounded research scripts.
+- `tests/` — unit and interface regression tests.
+
+## Data science and reproducibility
+
+The research workflow reads the organizer-provided CSV without modifying it.
+The audit parses missing-value markers, converts measured fields, excludes
+ambiguous configuration keys and invalid energy values, and records the
+cleaning counts. It does not impute missing benchmark values. See
+[`experiments/reproduce_audit.py`](experiments/reproduce_audit.py) and the
+publication conditions in [data/README.md](data/README.md).
+
+With an authorized copy of the source dataset:
+
+```powershell
+python experiments\reproduce_audit.py data\raw\master_environmental_dataset.csv --out outputs\audit
+```
+
+The script writes CSV tables and a JSON summary to the chosen output directory.
+Those outputs are intentionally not committed by default: their publication
+requires confirmation of redistribution rights for derived results.
+
+## Tests
 
 ```powershell
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-Les tests publics contrôlent le moteur, l’audit et l’interface avec des entrées fictives. Avec le CSV officiel, exécutez également :
+The public test suite uses the fictional example where possible and does not
+require the official dataset.
 
-```powershell
-python experiments/reproduce_audit.py data/raw/master_environmental_dataset.csv --out outputs/audit
-python experiments/hidden_regression.py
-python experiments/selective.py
-python experiments/profiles.py
-python experiments/profile_local.py
-```
+## Research, demo, and presentation
 
-L’audit calcule couverture, dominance à population constante, charge commune, stabilité et masquage d’une capacité. Le premier script ML reproduit la partition historique exploratoire et écrit `experiments/hidden_regression_results.json`. L’évaluation sélective compare ordre fixe, ordre aléatoire reproductible, priorité factuelle, fréquence historique, régression logistique et Extra Trees. Chaque paire de test exclut ses deux groupes de familles et d’identifiants de l’apprentissage, effectué sur un instantané antérieur. Les sorties par longueur et par date restent séparées dans `outputs/phase2/`. L’expérience des profils compare aussi les contraintes premier token et temps total. Le profileur affiche les temps et la mémoire dans le terminal.
+- [Scientific results and report status](results/README.md)
+- [Demo media and supporting materials](demo/README.md)
+- [Presentation workspace](presentation/README.md)
+- [Official MindShift 3.0 brief and data source](data/README.md)
 
-## Données externes et vidéo
+The final presentation is being prepared by the team. No archived slide deck is
+presented as the final support. The demo materials are local until their
+publication rights are confirmed.
 
-L’application utilise exclusivement le catalogue local ou son exemple fictif. L’inspection de recherche optionnelle interroge cinq sources publiques et écrit ses résultats en local. R2-Bench sert également à un essai de validation indépendante par tâche. Aucun corpus externe n’entre dans les recommandations.
+## External sources
 
-```powershell
-python experiments/external.py
-```
+No external benchmark dataset is included in this repository. External
+references and any future usage declaration must identify the exact source,
+version, license, and whether data were merged, used for independent
+validation, or consulted only as documentation. The official dataset source is
+listed in [data/README.md](data/README.md).
 
-Sources inspectées : [LLMRouterBench](https://huggingface.co/datasets/NPULH/LLMRouterBench), [R2-Bench](https://huggingface.co/datasets/JiaqiXue/R2-Bench), [RouterBench](https://huggingface.co/datasets/withmartian/routerbench), [RouterArena](https://huggingface.co/datasets/RouteWorks/RouterArena), [OptimalThinkingBench](https://huggingface.co/datasets/facebook/optimal_thinking_bench).
+## License and attribution
 
-Pour enregistrer la démonstration fictive, utilisez un clone sans CSV officiel et Chrome installé. Dans un premier terminal :
+The [MIT License](LICENSE) applies to the project code only. It does not grant
+rights to the MindShift dataset, its transformed or derived data, external
+benchmarks, or media. Each source retains its own terms; verify redistribution
+permission before publishing copies or derived artifacts.
 
-```powershell
-python -m pip install -r requirements-demo.txt
-python -m playwright install ffmpeg
-python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8502 --browser.gatherUsageStats false
-```
+## Limitations
 
-Dans un second terminal, activez le même environnement puis exécutez `python experiments/demo_phase2.py`. Le MP4, les captures et les exports sont écrits dans `demo/`. Pour un enregistrement privé sur un autre catalogue, passez `--scenarios chemin.json` avec une liste de triplets modèle de référence, modèle candidat et verdict attendu. Le script exige un modèle unique pour chaque sélection.
+- Environmental impacts in the supplied catalog are estimates, not direct
+  measurements of a user's deployment.
+- Aggregate benchmark scores do not establish success on a particular
+  application's tasks.
+- Missing measurements remain unknown; they are not treated as proof of
+  equivalence.
+- Profiles are editable assumptions, not validated universal requirements.
+- Migration, compatibility, contractual, privacy, and regulatory costs are
+  outside the catalog and require separate review.
+- A local recommendation is not a production migration instruction.
 
-## Licence et données
+## MindShift 3.0
 
-La licence MIT couvre le code du projet, y compris le code d’audit repris. Le dépôt public contient le code et ses instructions. Les données officielles, jeux externes, fichiers dérivés, résultats et médias produits à partir de ces données restent hors dépôt. Les propriétaires des sources conservent leurs droits.
+CogniBudget AI was prepared for **MindShift 3.0 — Towards Sustainable
+Intelligence**, the data science and AI hackathon held on 5–6 December 2026 at
+IIT Sfax. The project addresses the brief by using the supplied environmental
+catalog to support decisions that consider resource impact, capability, and
+performance together. See the [organizers' source materials](data/README.md).
