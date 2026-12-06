@@ -20,6 +20,20 @@ comparison implementation is in
 [`cognibudget/audit.py`](../cognibudget/audit.py), with the reproduction entry
 point in [`experiments/reproduce_audit.py`](../experiments/reproduce_audit.py).
 
+## Importing into the app
+
+The Streamlit app accepts the official CSV through its sidebar uploader (up to
+100 MB), or reads an authorized local copy from the path above. If neither is
+available, it uses the clearly labelled fictional example catalog. The app
+shows which source is active.
+
+Uploads are passed to the existing cleaning pipeline via a temporary
+server-side file. That file is deleted when loading finishes, including on
+validation errors. The uploader holds the selected file in Streamlit session
+memory; the app caches only the cleaned data and load report, with a 15-minute
+TTL and at most one cached dataset. Uploads are not written into the repository
+or published to GitHub.
+
 ## Rights and license status
 
 The official brief describes the dataset but does not state a redistribution

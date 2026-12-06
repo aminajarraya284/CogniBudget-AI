@@ -1,4 +1,6 @@
+from hashlib import sha256
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import pandas as pd
 import streamlit as st
 from cognibudget.engine import BENCHMARKS, PROFILES, alternatives, load_data, projection, total_seconds
@@ -9,10 +11,25 @@ st.title("CogniBudget AI")
 st.caption("Conseiller de migration pour les équipes qui exploitent une application LLM")
 st.info("Impacts estimés, non mesurés. Les scores publics ne remplacent pas les tests sur vos propres tâches. Confirmez le profil et validez toute migration.")
 path = Path(__file__).parent / "data/raw/master_environmental_dataset.csv"
+uploaded_file = st.sidebar.file_uploader(
+    "Importer le dataset officiel (CSV)",
+    type=["csv"],
+    max_upload_size=100,
+    help="Maximum 100 Mo. Une copie temporaire est supprimée après le nettoyage.",
+)
+official = uploaded_file is not None or path.is_file()
 
 @st.cache_resource(show_spinner="Chargement et nettoyage du dataset officiel…")
 def data_cached(path, modified):
     return load_data(path)
+
+@st.cache_data(ttl=900, max_entries=1, show_spinner="Chargement et nettoyage du CSV importé…")
+def uploaded_data_cached(content_hash: str, _content: memoryview):
+    with TemporaryDirectory(prefix="cognibudget-upload-") as temp_dir:
+        uploaded_path = Path(temp_dir) / f"{content_hash}.csv"
+        with uploaded_path.open("wb") as temporary_file:
+            temporary_file.write(_content)
+        return load_data(uploaded_path)
 
 def select_configuration(label, options, state_key, format_func, default=None):
     """Remember the configuration even when options or displayed verdicts change."""
@@ -32,14 +49,26 @@ def select_configuration(label, options, state_key, format_func, default=None):
         st.session_state[remembered] = selected
     return selected
 
-official = path.is_file()
-if official:
+if uploaded_file is not None:
+    content = uploaded_file.getbuffer()
+    content_hash = sha256(content).hexdigest()
+    try:
+        df, report = uploaded_data_cached(content_hash, content)
+    except (KeyError, pd.errors.ParserError, UnicodeDecodeError, ValueError) as error:
+        st.error(f"Impossible de charger ce CSV comme dataset officiel : {error}")
+        st.stop()
+    source = f"Fichier CSV importé : {uploaded_file.name}"
+    source_version = f"uploaded:{content_hash}"
+elif path.is_file():
     df, report = data_cached(str(path), path.stat().st_mtime_ns)
-    source = "Dataset officiel MindShift 3.0"
+    source = "Dataset officiel MindShift 3.0 · fichier local"
+    source_version = (str(path), path.stat().st_mtime_ns)
 else:
     df = example_catalog()
     source = "Exemple fictif"
+    source_version = source
     st.warning("Exemple fictif · Les modèles Atelier et leurs valeurs illustrent les verdicts. Pour une étude réelle, ajoutez le CSV officiel indiqué dans le README.")
+st.text(f"Source des données : {source}")
 with st.sidebar:
     st.header("Cadre de comparaison")
     lengths = sorted(df["Query Length"].dropna().unique().astype(int))
@@ -77,8 +106,8 @@ mode = {"Aucune": "none", "Premier token": "ttft", "Temps total approximatif": "
 def ranked(snapshot, source_version, date, length, ref_idx, required, **constraints):
     return alternatives(snapshot, ref_idx, required, **constraints)
 
-results = ranked(snap, (str(path), path.stat().st_mtime_ns) if official else source,
-                 date, length, ref_idx, required, tolerance=tolerance, min_context=min_context,
+results = ranked(snap, source_version, date, length, ref_idx, required,
+                 tolerance=tolerance, min_context=min_context,
                  latency_mode=mode, protect_carbon=carbon, protect_water=water, thresholds=thresholds)
 admissible = [r for r in results if r["verdict"] == "RECOMMEND"]
 pending = [r for r in results if r["verdict"] == "EVALUATE"]

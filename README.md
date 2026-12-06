@@ -9,6 +9,7 @@
 | Scientific report (PDF) | [Download PDF](https://raw.githubusercontent.com/aminajarraya284/CogniBudget-AI/main/docs/SCIENTIFIC_REPORT.pdf) |
 | Scientific report (Markdown) | [Read Markdown](https://raw.githubusercontent.com/aminajarraya284/CogniBudget-AI/main/docs/SCIENTIFIC_REPORT.md) |
 | Interactive presentation (HTML) | [Open live presentation](https://aminajarraya284.github.io/CogniBudget-AI/presentation/) · [Download HTML](https://raw.githubusercontent.com/aminajarraya284/CogniBudget-AI/main/presentation/index.html) |
+| Live Streamlit prototype | [Open app](https://cognibudget-ai.streamlit.app/) |
 
 **Preserve what matters. Reduce what costs.**
 
@@ -46,6 +47,8 @@ a local advisor, not a production router or a guarantee of application quality.
 - Compares candidates at a consistent snapshot and output-token length.
 - Distinguishes **REJECT**, **EVALUATE**, **RECOMMEND**, and **KEEP** decisions.
 - Shows estimated energy, carbon, water, and latency separately.
+- Imports the official CSV through the sidebar or reads an authorized local
+  copy; uses a clearly labelled fictional catalog when neither is available.
 - Separates a candidate's potential savings from savings available under the
   decision; an unverified or rejected migration does not count as an
   accessible saving.
@@ -69,15 +72,19 @@ python -m streamlit run app.py --server.address 127.0.0.1 --browser.gatherUsageS
 ```
 
 On Linux or macOS, activate the environment with
-`source .venv/bin/activate`. Open the local address printed by Streamlit. Without
-the official CSV, the app uses a clearly labelled fictional example catalog.
+`source .venv/bin/activate`. Open the local address printed by Streamlit. With
+neither an upload nor a local official CSV, the app uses a clearly labelled
+fictional example catalog.
 The fictional scenarios demonstrate rejection, recommendation, and a request
 for more evidence; they are not scientific results.
 
-To use an authorized local copy of the official dataset, place it at
-`data/raw/master_environmental_dataset.csv` and reload the app. The original
-CSV is read-only. See [data documentation](data/README.md) before obtaining or
-sharing any dataset copy.
+To use an authorized copy of the official dataset, either upload it in the
+sidebar (maximum 100 MB) or place it at
+`data/raw/master_environmental_dataset.csv`. Uploaded data is processed through
+a temporary server-side file that is deleted after loading; only the cleaned
+data is cached in memory for up to 15 minutes. The original CSV is read-only
+and is not added to GitHub. See [data documentation](data/README.md) before
+obtaining or sharing any dataset copy.
 
 ## Decision flow
 
