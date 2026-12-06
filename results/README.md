@@ -3,10 +3,10 @@
 ## Publication status
 
 The local workspace contains audit outputs and scientific validation notes,
-but their redistribution rights have not been established. They are
-intentionally excluded from this public repository. This page is an inventory
-and release gate, not a substitute for the results or a claim that they have
-been published.
+The team authorized publication of its report, figures, demo media, and
+aggregate findings. Full row-level tables and source datasets remain excluded.
+This page is an inventory and release boundary, not a claim that every local
+output has been published.
 
 The local research materials include:
 
@@ -23,19 +23,13 @@ point that can be reproduced locally is
 an authorized original CSV and writes outputs outside the tracked source tree.
 See [data and provenance](../data/README.md) for the applicable conditions.
 
-## Release checklist
+## Published report
 
-Before any result is added here:
+The report in `docs/SCIENTIFIC_REPORT.md` presents validated aggregate
+results, negative findings, methods, and limitations. The core audit has
+been reproduced against the unchanged local source file. Profile and ML
+results are carried forward from the latest archived validation records;
+they were not rerun for this publication task.
 
-- Re-run its generating script against the unchanged source data.
-- Verify values, denominators, units, cohort definitions, and comparison
-  baselines.
-- Include negative results, uncertainty, limitations, and the reproduction
-  command.
-- Confirm organizer and third-party rights for derived results and figures.
-- Scan the exact release files for secrets and personal/sensitive data.
-- Link only files that are present in the repository or publicly accessible
-  without authentication.
-
-No scientific result is represented as publicly available until the relevant
-files have passed those checks and are verified on GitHub.
+Do not add raw records, prompt text, model completions, or full derived
+tables without separate source-specific permission.

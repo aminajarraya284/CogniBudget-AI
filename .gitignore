@@ -1,6 +1,7 @@
 # Public repository is opt-in. Local evidence, data, keys and media stay private.
 *
 !/.gitignore
+!/.gitattributes
 !/LICENSE
 !/README.md
 !/app.py
@@ -40,6 +41,19 @@
 !/demo/
 /demo/*
 !/demo/README.md
+!/demo/CogniBudget_AI_Full_Demo.mp4
+!/demo/CogniBudget_AI_Short_Demo.mp4
+!/docs/
+/docs/*
+!/docs/SCIENTIFIC_REPORT.md
+!/docs/SCIENTIFIC_REPORT.pdf
+!/docs/build_report.py
+!/docs/figures/
+/docs/figures/*
+!/docs/figures/constant_population.png
+!/docs/figures/workload_baselines.png
+!/docs/figures/loco_hidden.png
+!/docs/figures/selective_evaluation.png
 !/presentation/
 /presentation/*
 !/presentation/README.md

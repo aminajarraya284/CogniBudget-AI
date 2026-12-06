@@ -1,8 +1,9 @@
 # Demonstration materials
 
-The requested full and short recordings, application captures, storyboard,
-narration scripts, subtitles, and technical validation report are present in
-the local workspace under `jury/demo_finale/`.
+The final recordings, application captures, storyboard, narration scripts,
+subtitles, and technical validation report are stored under
+`jury/demo_finale/`. The full and short videos are also published in this
+directory under the exact jury deliverable names.
 
 The files were locally decoded and checked with
 [`jury/demo_finale/verify.py`](../jury/demo_finale/verify.py). The full and
@@ -11,14 +12,15 @@ GitHub's 100 MB per-file limit; Git LFS is not required for file size alone.
 
 ## Publication status
 
-The final local validation states that the recordings and captures contain
-observations derived from the official dataset and that public redistribution
-has not been authorized. Consequently, these media are not linked as public
-downloads or committed here. No GitHub Release or alternate host is used to
-bypass that restriction.
+The team authorized public distribution of the final recordings and its
+original aggregate analysis. The videos contain application captures and
+dataset-derived aggregate observations, but do not include the source CSV or
+row-level benchmark records. No third-party footage or music was added; the
+French narration uses the locally installed Microsoft Hortense Desktop
+synthetic voice. The team confirms the generated narration is cleared for
+public distribution as part of these recordings.
 
-Once written permission covers the media and their underlying observations,
-publish the approved original files (without duplicates), verify each file's
-public unauthenticated URL, and then add direct links here and to the main
-README. Re-run the video validation and secret scan on the exact release
-artifacts.
+The official brief requires a recorded demonstration but specifies no
+duration, codec, or resolution. Both requested final videos have already
+passed local decode and content checks. Their copied SHA-256 values match
+the originals; the original files under `jury/demo_finale/` remain untouched.

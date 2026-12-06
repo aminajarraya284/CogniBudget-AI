@@ -23,19 +23,24 @@ point in [`experiments/reproduce_audit.py`](../experiments/reproduce_audit.py).
 ## Rights and license status
 
 The official brief describes the dataset but does not state a redistribution
-license. The local delivery validation also records that redistribution of
-the dataset-derived observations and demo media has not been authorized.
-Therefore this repository does not include:
+license. The team has authorized publication of its own demo/report and
+aggregate findings derived from the official data. No separate organizer
+authorization document was supplied in the workspace. The raw CSV and
+row-level derivatives remain excluded. This repository does not include:
 
 - The original CSV, cleaned CSVs, or transformed feature tables.
 - A re-hosted copy of the official variable dictionary.
-- Result tables, plots, or other dataset-derived artifacts.
 - External benchmark data or merged datasets.
+
+The scientific report includes aggregate results and team-generated figures
+under that release authorization; it does not reproduce raw rows.
 
 The MIT license in this repository applies to project code only. It does not
 grant rights to the official dataset, derivatives, or third-party datasets.
-Do not add these resources until written permission explicitly covers the
-specific files and public redistribution.
+The team's release authorization covers only its deliverables and aggregate
+findings. Do not add raw datasets, row-level derivatives, or external task
+records without separate permission that explicitly covers those files and
+public redistribution.
 
 ## External data
 
