@@ -25,6 +25,8 @@ Placez votre copie autorisée du fichier original à `data/raw/master_environmen
 2. Examinez le verdict global puis celui d’une candidate. **REJECT** indique une violation connue. **EVALUATE** indique qu’il manque une mesure obligatoire. **RECOMMEND** exige une énergie plus faible et le respect de chaque critère demandé. **KEEP** conserve la référence en l’absence d’alternative démontrée.
 3. Comparez les trois impacts estimés et le temps de réponse. Le gain potentiel suppose la migration. Le gain accessible compte zéro si le verdict conserve la référence. Une hausse d’impact apparaît comme un gain négatif. Les profils sont éditables et toute migration réelle demande un essai sur les tâches du client.
 
+La référence et la candidate conservent leur identité exacte lorsque vous modifiez le profil ou les contraintes. Le verdict et le classement sont recalculés. Si une configuration disparaît de la comparaison, un avertissement la nomme et vous demande une nouvelle sélection.
+
 ## Tests et reproduction
 
 ```powershell

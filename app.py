@@ -14,6 +14,24 @@ path = Path(__file__).parent / "data/raw/master_environmental_dataset.csv"
 def data_cached(path, modified):
     return load_data(path)
 
+def select_configuration(label, options, state_key, format_func, default=None):
+    """Remember the configuration even when options or displayed verdicts change."""
+    remembered = state_key + "_identity"
+    if remembered not in st.session_state:
+        st.session_state[remembered] = default
+    previous = st.session_state[remembered]
+    if previous is not None and previous not in options:
+        st.warning(f"Configuration indisponible pour « {label} » dans cette comparaison : {previous}. Choisissez une configuration disponible.")
+    st.session_state[state_key] = previous if previous in options else None
+    def remember_selection():
+        st.session_state[remembered] = st.session_state[state_key]
+    selected = st.selectbox(label, options, index=None, key=state_key,
+                            format_func=format_func, placeholder="Choisir une configuration",
+                            on_change=remember_selection)
+    if selected is not None:
+        st.session_state[remembered] = selected
+    return selected
+
 official = path.is_file()
 if official:
     df, report = data_cached(str(path), path.stat().st_mtime_ns)
@@ -29,9 +47,14 @@ with st.sidebar:
     available = sorted(df.loc[df["Query Length"] == length, "date"].dropna().unique(), reverse=True)
     date = st.selectbox("Instantané", available, format_func=lambda x: pd.Timestamp(x).strftime("%Y-%m-%d"))
     snap = df[(df["Query Length"] == length) & (df["date"] == date)].copy()
-    indices = list(snap.index)
-    default_ref = next((n for n, i in enumerate(indices) if snap.loc[i, "Model"] == "GPT-5 (medium)"), 0)
-    ref_idx = st.selectbox("Configuration actuelle", indices, index=default_ref, format_func=lambda i: snap.loc[i, "key"])
+    identities = dict(zip(snap["key"], snap.index))
+    default_ref = next((row["key"] for _, row in snap.iterrows() if row["Model"] == "GPT-5 (medium)"),
+                       next(iter(identities), None))
+    ref_key = select_configuration("Configuration actuelle", list(identities), "reference",
+                                   str, default_ref)
+    if ref_key is None:
+        st.stop()
+    ref_idx = identities[ref_key]
     profile = st.selectbox("Profil à confirmer", list(PROFILES) + ["Personnalisé"], index=1)
     required = st.multiselect("Capacités obligatoires", list(BENCHMARKS), default=PROFILES.get(profile, ["code"]),
                               key=f"capacites_{profile}", format_func=lambda name: BENCHMARKS[name].split(" (")[0])
@@ -51,8 +74,8 @@ if not required:
 ref = snap.loc[ref_idx]
 mode = {"Aucune": "none", "Premier token": "ttft", "Temps total approximatif": "total"}[latency]
 @st.cache_data(max_entries=96, show_spinner=False)
-def ranked(_snapshot, source_version, date, length, ref_idx, required, **constraints):
-    return alternatives(_snapshot, ref_idx, required, **constraints)
+def ranked(snapshot, source_version, date, length, ref_idx, required, **constraints):
+    return alternatives(snapshot, ref_idx, required, **constraints)
 
 results = ranked(snap, (str(path), path.stat().st_mtime_ns) if official else source,
                  date, length, ref_idx, required, tolerance=tolerance, min_context=min_context,
@@ -64,11 +87,13 @@ if admissible:
     st.success(f"RECOMMEND : {len(admissible)} alternative(s) conforme(s) aux critères observés. Une validation client reste nécessaire.")
 else:
     st.warning(f"KEEP : aucune alternative démontrée conforme ; {len(pending)} option(s) nécessitent des mesures complémentaires.")
-if not results:
+by_identity = {r["key"]: r for r in results}
+choice = select_configuration("Examiner une candidate", list(by_identity), "candidate",
+                              lambda key: f"{by_identity[key]['verdict']} · {key} · {by_identity[key]['energy']:.3f} Wh",
+                              next(iter(by_identity), None))
+if choice is None:
     st.stop()
-choice = st.selectbox("Examiner une candidate", range(len(results)), key=f"candidate_{ref_idx}_{date}_{length}",
-                      format_func=lambda i: f"{results[i]['verdict']} · {results[i]['key']} · {results[i]['energy']:.3f} Wh")
-result = results[choice]
+result = by_identity[choice]
 cand = snap.loc[result["index"]]
 st.write(f"**Verdict candidate : {result['verdict']}**")
 if result["violations"]: st.error("Contraintes violées : " + ", ".join(result["violations"]))
