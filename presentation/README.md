@@ -1,11 +1,19 @@
-# Final presentation workspace
+# Final presentation
 
-The team is preparing its own final presentation. Add the validated,
-team-approved PowerPoint and PDF here when they are ready and their contents
-are cleared for publication.
+[`index.html`](index.html) is the team's supplied interactive French
+presentation. It supports a 23-slide full mode and a 12-slide short mode. The
+visuals are embedded in the HTML; no remote JavaScript library is required.
 
-No new slides have been generated for this submission task. Archived or
-earlier slide decks are not treated as final and are intentionally excluded.
-Before publication, verify the exported PDF, confirm that both files represent
-the same approved version, check all figures and citations, and ensure the
-files do not expose restricted data or personal information.
+## Open locally
+
+Download `index.html` and open it in a current browser. Use the on-screen
+controls or keyboard navigation. The demo player uses the published short
+video by default; for an offline presentation, download the video in advance
+and select the local file in the player.
+
+## Publication status
+
+This is the team's supplied presentation, not a deck generated for this
+submission. GitHub Pages is not configured. The official source dataset and
+row-level benchmark records are not included. The PowerPoint and PDF exports
+will be added only after the team supplies and approves them.
