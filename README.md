@@ -16,10 +16,10 @@ large language model (LLM) applications. It helps an AI Engineer or LLMOps
 Engineer compare candidate model configurations against a workload's required
 capabilities before considering a migration.
 
-> **Submission status:** the application code and reproduction instructions are
-> public. The official dataset, derived scientific outputs, application
-> screenshots, and final demo videos are not included while redistribution
-> permission remains unverified. See [data and publication status](data/README.md).
+> **Submission status:** the application, reproduction instructions,
+> team-authorized aggregate scientific results, report, and final demo videos
+> are public. The official dataset, row-level derivatives, and third-party task
+> records remain excluded. See [data and publication status](data/README.md).
 
 ## The problem
 
