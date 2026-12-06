@@ -55,6 +55,17 @@ def main():
             pick("Examiner une candidate", dst)
             heading = page.get_by_text("Verdict candidate : " + verdict, exact=True)
             expect(heading).to_be_visible(timeout=15000)
+            if verdict == "REJECT":
+                tolerance = page.get_by_role("spinbutton", name="Régression tolérée (points)")
+                tolerance.fill("15")
+                tolerance.press("Enter")
+                page.wait_for_timeout(1200)
+                expect(page.get_by_role("combobox", name="Examiner une candidate", exact=True)).to_have_value(
+                    re.compile(r"(?:^| · )" + re.escape(dst) + r" \|"))
+                page.wait_for_timeout(2200)
+                tolerance.fill("0")
+                tolerance.press("Enter")
+                expect(heading).to_be_visible(timeout=15000)
             heading.scroll_into_view_if_needed()
             page.wait_for_timeout(3200)
             page.screenshot(path=args.out / (verdict + ".png"))
