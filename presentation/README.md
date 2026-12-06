@@ -14,6 +14,8 @@ and select the local file in the player.
 ## Publication status
 
 This is the team's supplied presentation, not a deck generated for this
-submission. GitHub Pages is not configured. The official source dataset and
-row-level benchmark records are not included. The PowerPoint and PDF exports
-will be added only after the team supplies and approves them.
+submission. It is published at
+<https://aminajarraya284.github.io/CogniBudget-AI/presentation/> using the
+repository's `main` branch root as the GitHub Pages source. The official source
+dataset and row-level benchmark records are not included. The PowerPoint and
+PDF exports will be added only after the team supplies and approves them.

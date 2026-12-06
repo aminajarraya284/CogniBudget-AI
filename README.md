@@ -8,7 +8,7 @@
 | Short demo (1 min 18) | [Watch / download MP4](https://raw.githubusercontent.com/aminajarraya284/CogniBudget-AI/main/demo/CogniBudget_AI_Short_Demo.mp4) |
 | Scientific report (PDF) | [Download PDF](https://raw.githubusercontent.com/aminajarraya284/CogniBudget-AI/main/docs/SCIENTIFIC_REPORT.pdf) |
 | Scientific report (Markdown) | [Read Markdown](https://raw.githubusercontent.com/aminajarraya284/CogniBudget-AI/main/docs/SCIENTIFIC_REPORT.md) |
-| Interactive presentation (HTML) | [Download and open locally](https://raw.githubusercontent.com/aminajarraya284/CogniBudget-AI/main/presentation/index.html) |
+| Interactive presentation (HTML) | [Open live presentation](https://aminajarraya284.github.io/CogniBudget-AI/presentation/) · [Download HTML](https://raw.githubusercontent.com/aminajarraya284/CogniBudget-AI/main/presentation/index.html) |
 
 **Preserve what matters. Reduce what costs.**
 
